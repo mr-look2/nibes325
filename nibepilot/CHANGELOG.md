@@ -1,5 +1,9 @@
 # Changelog – NibePilot
 
+## 1.9.13-s325.2
+
+- Flyttat kompressorns status/frekvens till utedelen i luft/vatten-schemat. Elpatronen visas fortsatt i innedelen.
+
 ## 1.9.13-s325.1 (lokal anpassning)
 
 - Modellberoende Modbus-adresser för F2050 + VVM S320/S325/S500, inklusive rätt BT2/BT3/BT6/BT7, beräknad framledning och gradminuter.
