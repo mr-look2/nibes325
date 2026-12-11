@@ -562,7 +562,22 @@
     const hist = state.history || [];
     const { ctx, w, h } = prepareCanvas(canvas);
     ctx.clearRect(0, 0, w, h);
-    if (hist.length < 2) return;
+    const emptyMessage = (sv, en) => {
+      ctx.fillStyle = state.theme === "light" ? "#6e6e73" : "#8e96a8";
+      ctx.font = "13px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(state.lang === "en" ? en : sv, w / 2, h / 2, w - 24);
+      ctx.textAlign = "start";
+      canvas.onmousemove = null;
+      canvas.onmouseleave = null;
+      const tip = document.getElementById("historyTooltip");
+      if (tip) tip.style.display = "none";
+    };
+    if (hist.length < 2) {
+      emptyMessage("Samlar historik – grafen visas efter minst två mätpunkter.",
+        "Collecting history – the chart needs at least two samples.");
+      return;
+    }
 
     const vis = state.historySeries || {
       supply_temp_s1: true,
@@ -573,6 +588,17 @@
       offset_s1: false,
       heater_power: true,
     };
+
+    const visibleKeys = Object.keys(vis).filter((key) => vis[key]);
+    if (!hist.some((p) => visibleKeys.some((key) =>
+      p[key] !== null && p[key] !== undefined && Number.isFinite(Number(p[key]))))) {
+      emptyMessage(visibleKeys.length
+        ? "Inga mätvärden för valda serier. Kontrollera System & Entiteter."
+        : "Välj minst en serie ovanför grafen.", visibleKeys.length
+        ? "No readings for the selected series. Check System & Entities."
+        : "Select at least one series above the chart.");
+      return;
+    }
 
     const pad = { l: 46, r: 48, t: 20, b: 30 };
     const cw = w - pad.l - pad.r;

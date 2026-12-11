@@ -200,7 +200,7 @@
       if (prof.id === "nibegw" || prof.id === "modbus_tcp") {
         const spec = getFieldSpec(entKey);
         const regSeries = prof.id === "nibegw" ? "f_series" : "s_series";
-        const allowedRegs = spec && spec.verified_registers && spec.verified_registers[regSeries];
+        const allowedRegs = (prof.verified_registers || {})[entKey] || (spec && spec.verified_registers && spec.verified_registers[regSeries]);
         const txt = `${(e && e.entity_id) || ""} ${(e && e.friendly_name) || ""}`.toLowerCase();
         const reg5 = extractReg5Tokens(txt);
         if (Array.isArray(allowedRegs) && allowedRegs.length > 0 && reg5.some((r) => allowedRegs.includes(r))) {
@@ -278,8 +278,8 @@
     if (prof.id === "modbus_tcp") {
       if (/myuplink|nibegw/.test(txt)) return false;
       if (entKey === "alarm_number" && dom !== "sensor") return false;
-      if (reg5.some((r) => NIBEGW_ONLY_REGS.has(r) || UNVERIFIED_BARE_REGS.has(r))) return false;
-      const sAllowed = spec && spec.verified_registers && spec.verified_registers.s_series;
+      const sAllowed = (prof.verified_registers || {})[entKey] || (spec && spec.verified_registers && spec.verified_registers.s_series);
+      if (reg5.some((r) => !(sAllowed || []).includes(r) && (NIBEGW_ONLY_REGS.has(r) || UNVERIFIED_BARE_REGS.has(r)))) return false;
       if (reg5.length > 0 && Array.isArray(sAllowed) && sAllowed.length > 0 && !reg5.some((r) => sAllowed.includes(r))) {
         return false;
       }

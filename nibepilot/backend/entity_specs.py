@@ -1456,6 +1456,11 @@ def resolve_mapping_profile(config: Optional[Dict[str, Any]]) -> Dict[str, Any]:
             "verified_registers": {},
         }
 
+    registers = dict(prof_def["verified_registers"])
+    if conn_type == "modbus_tcp":
+        model = get_model_spec(mid) or {}
+        registers.update(model.get("modbus_registers") or {})
+
     return {
         "id": conn_type,
         "connection_type": conn_type,
@@ -1468,7 +1473,7 @@ def resolve_mapping_profile(config: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         "min_write_interval_min": float(prof_def["min_write_interval_min"]),
         "writable_keys": prof_def["writable_keys"],
         "alarm_domains": prof_def["alarm_domains"],
-        "verified_registers": prof_def["verified_registers"],
+        "verified_registers": registers,
     }
 
 
@@ -1656,9 +1661,9 @@ def validate_entity_for_profile(
             return False, f"entity '{eid}' belongs to another integration, not modbus_tcp"
         if entity_key == "alarm_number" and domain not in ("sensor",):
             return False, f"alarm domain '{domain}' is not Modbus TCP alarm sensor"
-        if any(r in _NIBEGW_ONLY_REGISTERS for r in reg5_hits) or any(r in _UNVERIFIED_BARE_REGISTERS for r in reg5_hits):
-            return False, f"NibeGW/F-series register in '{eid}' is not valid for modbus_tcp"
         allowed_regs = (prof.get("verified_registers") or {}).get(entity_key) or ()
+        if any(r not in allowed_regs and (r in _NIBEGW_ONLY_REGISTERS or r in _UNVERIFIED_BARE_REGISTERS) for r in reg5_hits):
+            return False, f"NibeGW/F-series register in '{eid}' is not valid for modbus_tcp"
         if reg5_hits and allowed_regs and not any(r in allowed_regs for r in reg5_hits):
             return False, f"register {reg5_hits[0]} in '{eid}' does not match modbus_tcp '{entity_key}'"
         return True, ""

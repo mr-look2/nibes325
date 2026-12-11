@@ -1,3 +1,5 @@
+> **Lokal version 1.9.13-s325.1:** För VVM S325 + F2050 gäller modellprofilens registertips i gränssnittet (BT2: 30006, BT3: 30008, BT7: 30009, BT6: 30010). Läs `docs/vvm-s325.md` i källpaketet för installation och felsökning av grafer. Generella S-serieexempel nedan ersätter inte modellprofilen.
+
 # NibePilot – Dokumentation / Documentation
 
 Hur pumpen kopplas in: [NibeGW och Modbus](https://www.home-assistant.io/integrations/nibe_heatpump/) (gateway: [ESPHome NibeGW](https://github.com/elupus/esphome-nibe)) eller [myUplink](https://www.home-assistant.io/integrations/myuplink/). Manual för entiteter och husets givare: [docs/manual.md](https://github.com/fpow1/nibepilot/blob/main/docs/manual.md). Kort anslutningsöversikt: [docs/anslutning.md](https://github.com/fpow1/nibepilot/blob/main/docs/anslutning.md). Modellmatris & registerkällor: [docs/modellmatris.md](https://github.com/fpow1/nibepilot/blob/main/docs/modellmatris.md). Moduler och formler: [docs/moduler.md](https://github.com/fpow1/nibepilot/blob/main/docs/moduler.md).

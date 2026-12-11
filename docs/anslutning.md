@@ -1,3 +1,5 @@
+> **VVM S325 + F2050:** Använd den [modellanpassade registertabellen och installationsguiden](vvm-s325.md). De generella S-serieexemplen nedan gäller inte denna profil.
+
 # Anslut värmepumpen
 
 NibePilot anropar inte Nibe eller myUplink själv. Den läser och skriver Home Assistant-entiteter. Välj samma anslutningsprofil i startguiden som du redan använder i Home Assistant (**NibeGW / MODBUS40**, **Modbus TCP** eller **myUplink**). Steg för steg, inklusive husets givare: [manual.md](manual.md). Modellmatris och verifierade källor: [modellmatris.md](modellmatris.md).

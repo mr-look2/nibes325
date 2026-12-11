@@ -1,5 +1,13 @@
 # Changelog – NibePilot
 
+## 1.9.13-s325.1 (lokal anpassning)
+
+- Modellberoende Modbus-adresser för F2050 + VVM S320/S325/S500, inklusive rätt BT2/BT3/BT6/BT7, beräknad framledning och gradminuter.
+- Samma registertabell i upptäckt, servervalidering och sensorväljare; lokala register med `climate_system_1` misstolkas inte som myUplink i automatisk upptäckt.
+- Aktuella gradminuter från modellverifierade `number`-entiteter sparas som avlästa värden i historiken.
+- Historikgrafen förklarar när mätpunkter eller värden saknas.
+- Installation och kontroll av S325/F2050 beskrivs i `docs/vvm-s325.md`. Verifierat med simulerade HA-värden, inte fysisk pump.
+
 ## 1.9.13 (2026-12-11) — Mätt elpatron- och förbrukningsöverblick (vecka/månad/6 mån/år) + kostnad, jämförelse och COP-utredning
 
 > **Designprincip för hela 1.9.13 — funktion följer pumpens förmåga; externa mätare är additiva, aldrig krav:**

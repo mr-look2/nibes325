@@ -2,6 +2,8 @@
 
 # NibePilot
 
+**Lokal anpassning för VVM S325 + F2050:** se [installation och felsökning av tomma grafer](docs/vvm-s325.md).
+
 **Home Assistant-tillägg för Nibe-värmepumpar**
 
 Övervaka och styr värme, varmvatten och energianvändning direkt i Home Assistant.

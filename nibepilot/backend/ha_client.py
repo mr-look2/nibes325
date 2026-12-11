@@ -470,7 +470,6 @@ _SENSOR_ONLY_DISCOVERY_KEYS = {
     "evaporator_temp",
     "hotwater_top",
     "hotwater_charging",
-    "degree_minutes",
     "compressor_freq",
     "supply_pump_speed",
     "brine_pump_speed",
@@ -860,6 +859,7 @@ class HomeAssistantClient:
         _f_nibegw_sig_re = re.compile(
             r"(?<![0-9])(40004|40008|40013|40014|40015|40016|43005|43009|43084|43086|43136|43427|43437|43439|45001|47007|47011|47041|47134|47206|47371|48132|10060)(?![0-9])"
         )
+        model_regs = (get_model_spec(model_id) or {}).get("modbus_registers") or {}
 
         def is_nibe_entity(ent: Dict[str, Any]) -> bool:
             eid = str(ent.get("entity_id", "")).lower()
@@ -905,10 +905,13 @@ class HomeAssistantClient:
                 txt_l = f"{eid_l} {fname_l}"
                 if _f_nibegw_sig_re.search(txt_l) or "nibegw" in txt_l:
                     has_f_sig = True
-                if _s_modbus_sig_re.search(txt_l) or "modbus_tcp" in txt_l:
+                reg_hits = set(_reg5_re.findall(txt_l))
+                if _s_modbus_sig_re.search(txt_l) or "modbus_tcp" in txt_l or any(
+                    reg_hits.intersection(regs) for regs in model_regs.values()
+                ):
                     has_s_modbus_sig = True
                 nibe_ent = is_nibe_entity(ent)
-                if "myuplink" in txt_l or "climate_system_" in txt_l or (
+                if "myuplink" in txt_l or ("climate_system_" in txt_l and not reg_hits) or (
                     eid_l.startswith("binary_sensor.") and nibe_ent and "alarm" in eid_l
                 ):
                     has_explicit_myuplink = True
@@ -967,6 +970,14 @@ class HomeAssistantClient:
         concrete_spec = model_spec if (model_spec and model_spec.get("id") != "custom") else None
 
         active_rules = _DISCOVERY_RULES_BY_PROFILE.get(active_rule_profile_id, _COMMON_HOUSE_DISCOVERY_RULES)
+        if active_rule_profile_id == "modbus_tcp" and model_spec:
+            active_rules = {key: list(patterns) for key, patterns in active_rules.items()}
+            for key, regs in (model_spec.get("modbus_registers") or {}).items():
+                # Try exact model registers first, then semantic names. Profile
+                # validation below rejects legacy addresses for these keys.
+                active_rules[key] = [
+                    rf"(?<![0-9]){re.escape(reg)}(?![0-9])" for reg in regs
+                ] + active_rules.get(key, [])
 
         # v1.9.11: discovery only maps keys whose function is enabled,
         # using the same activation conditions as the UI field list
@@ -1389,6 +1400,20 @@ class HomeAssistantClient:
 
         misconfigured_entities: List[str] = []
         dm_eid = str(ent_map.get("degree_minutes", "") or "").strip()
+
+        def is_measured_dm(eid: str, value: Optional[float]) -> bool:
+            if value is None:
+                return False
+            if eid.startswith("sensor."):
+                return True
+            # S325 exposes current GM as a writable holding register. HA's
+            # `number` domain does not turn its readback into an estimate.
+            # Only accept model-verified CURRENT GM addresses, not setpoints.
+            regs = mapping_profile.get("verified_registers", {}).get("degree_minutes", ())
+            return bool(mapping_profile.get("id") == "modbus_tcp" and eid.startswith("number.") and any(
+                re.search(rf"(?<![0-9]){re.escape(reg)}(?![0-9])", eid) for reg in regs
+            ))
+
         for k in numeric_keys:
             eid = ent_map.get(k, "")
             if k in unverified_keys:
@@ -1418,7 +1443,7 @@ class HomeAssistantClient:
                     if err_dm:
                         misconfigured_entities.append(f"{k}={eid} ({err_dm})")
                 tel["degree_minutes"] = dm_val
-                tel["degree_minutes_is_measured"] = bool(dm_eid.startswith("sensor.") and dm_val is not None)
+                tel["degree_minutes_is_measured"] = is_measured_dm(dm_eid, dm_val)
                 continue
             if k == "degree_minutes_write":
                 if not dm_eid and tel.get("degree_minutes") is None and eid and eid in by_id:
@@ -1428,7 +1453,7 @@ class HomeAssistantClient:
                     else:
                         tel["degree_minutes"] = dm_fb
                         if dm_fb is not None:
-                            tel["degree_minutes_is_measured"] = False
+                            tel["degree_minutes_is_measured"] = is_measured_dm(eid, dm_fb)
                 continue
             out_key = alias_out.get(k, k)
             raw_val = by_id[eid].get("state") if eid and eid in by_id else None

@@ -271,6 +271,9 @@
     }
     return {
       id: conn,
+      model_id: p.model_id,
+      verified_registers: conn === "modbus_tcp"
+        ? ((NP.getPumpModelSpec(p.model_id) || {}).modbus_registers || {}) : {},
       connection_type: conn,
       effective_series: effSeries,
       climate_systems: climateSystems,
@@ -282,9 +285,12 @@
     };
   };
 
-  NP.getRegisterHint = function getRegisterHint(key, series, connType) {
+  NP.getRegisterHint = function getRegisterHint(key, series, connType, modelId) {
     const regs = (NP.state.pumpModels && NP.state.pumpModels.registers) || {};
     const ct = String(connType || "").trim().toLowerCase();
+    const mid = modelId || (NP.state.config && NP.state.config.pump_profile || {}).model_id;
+    const modelRegs = (NP.getPumpModelSpec(mid) || {}).modbus_registers || {};
+    if (ct === "modbus_tcp" && modelRegs[key]) return modelRegs[key].join(" / ");
     if (ct === "nibegw" || ct === "modbus_tcp" || ct === "myuplink") {
       return (regs[ct] && regs[ct][key]) || "";
     }

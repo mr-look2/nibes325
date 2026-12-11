@@ -1172,7 +1172,7 @@
       connection_type: connType,
     });
     const hint = (k, lbl) => {
-      const h = NP.getRegisterHint(k, effSeries, connType);
+      const h = NP.getRegisterHint(k, effSeries, connType, modelId);
       return h ? `${lbl} (${h})` : lbl;
     };
     const quickKeys = [

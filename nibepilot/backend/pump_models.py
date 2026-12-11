@@ -385,6 +385,39 @@ PUMP_MODELS: List[Dict[str, Any]] = [
 
 _MODEL_BY_ID: Dict[str, Dict[str, Any]] = {m["id"]: m for m in PUMP_MODELS}
 
+# Home Assistant's nibe library uses 30001 + input ID / 40001 + holding
+# ID, not 30000/40000 + ID. Sources and firmware caveats: docs/vvm-s325.md.
+# Keep this separate from the legacy generic S-series hints.
+_MODEL_BY_ID["f2050_vvm_s"]["modbus_registers"] = {
+    "outdoor_temp": ("30002",),
+    "supply_temp_s1": ("30006",),
+    "return_temp": ("30008",),
+    "hotwater_top": ("30009",),
+    "hotwater_charging": ("30010",),
+    "calc_supply_s1": ("31018",),
+    "degree_minutes": ("40012", "40019"),
+    "degree_minutes_write": ("40012", "40019"),
+    "dm_start_heating": ("40098",),
+    "compressor_freq": ("31804",),
+    "evaporator_temp": ("31623",),
+    "supply_pump_speed": ("31637", "32243"),  # S320/S325, S500
+    "heater_power": ("31028",),
+    "priority_mode": ("31029",),
+    "alarm_number": ("31976",),
+    "heat_curve_s1": ("40027",),
+    "heat_curve_write_s1": ("40027",),
+    "curve_offset_s1": ("40031",),
+    "stop_heating_write": ("40185",),
+    "stop_additive_write": ("40186",),
+    "min_supply_s1_write": ("40035",),
+    "max_supply_s1_write": ("40039",),
+    "hotwater_demand_mode": ("40057",),
+    "hotwater_temp_lux": ("40698",),
+    "hw_stop_eco": ("40065",),
+    "hw_stop_normal": ("40064",),
+    "hw_stop_lux": ("40063",),
+}
+
 
 _NIBEGW_HINTS: Dict[str, str] = {
     "outdoor_temp": "40004",
