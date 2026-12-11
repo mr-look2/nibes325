@@ -172,6 +172,16 @@
         </div>
       </div>
 
+      <div class="card" id="defrostCard" style="display: none; margin-bottom: 18px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="defrostTitle">Avfrostning · Utedel</h2>
+            <div class="card-subtitle" id="defrostNote"></div>
+          </div>
+        </div>
+        <div class="defrost-grid" id="defrostGrid" aria-live="polite"></div>
+      </div>
+
       <!-- Row 2: Interactive Värmeinformation Chart + 24h Runtime Distribution Bar (immediately visible!) -->
       <div class="card" id="chartCard24h">
         <div class="card-header">
@@ -912,6 +922,7 @@
   <script src="./i18n.js"></script>
   <script src="./js/utils.js"></script>
   <script src="./js/schematic.js"></script>
+  <script src="./js/defrost.js"></script>
   <script src="./js/charts.js"></script>
   <script src="./js/entity_picker.js"></script>
   <script src="./js/forms.js"></script>

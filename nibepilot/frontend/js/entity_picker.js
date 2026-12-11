@@ -364,6 +364,10 @@
 
   function getFilterFn(entKey) {
     const spec = getFieldSpec(entKey);
+    if (entKey === "defrost_state" || entKey === "defrost_next_minutes") {
+      return (e) => e && passesSharedSpec(e, spec) &&
+        /defrost|avfrost|31806|30408/i.test(`${e.entity_id || ""} ${e.friendly_name || ""}`);
+    }
     if (POWER_KEYS.has(entKey)) {
       return (e) => passesSharedSpec(e, spec) && isPowerEntity(e);
     }

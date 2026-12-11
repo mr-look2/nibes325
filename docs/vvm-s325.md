@@ -39,7 +39,7 @@ finns eller när valda serier saknar värden.
    Använd till exempel Samba eller SSH med tillgång till `/addons`.
 3. Öppna **Inställningar → Tillägg → Tilläggsbutik**, uppdatera listan via
    menyn och installera **NibePilot (VVM S325)** under **Lokala tillägg**.
-   Kontrollera att versionen är `1.9.13-s325.1` och starta tillägget.
+   Kontrollera att versionen är `1.9.13-s325.3` och starta tillägget.
 4. Välj **Nibe F2050 + VVM S320/S325/S500** och **Modbus TCP (S-serie)**
    i NibePilots startguide/System & Entiteter. Välj rätt antal klimatsystem.
 5. Kör **Sök & fyll i Nibe-entiteter automatiskt** och spara.

@@ -399,6 +399,8 @@ _MODEL_BY_ID["f2050_vvm_s"]["modbus_registers"] = {
     "degree_minutes_write": ("40012", "40019"),
     "dm_start_heating": ("40098",),
     "compressor_freq": ("31804",),
+    "defrost_state": ("31806",),
+    "defrost_next_minutes": ("30408",),
     "evaporator_temp": ("31623",),
     "supply_pump_speed": ("31637", "32243"),  # S320/S325, S500
     "heater_power": ("31028",),

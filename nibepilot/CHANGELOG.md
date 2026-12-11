@@ -1,5 +1,11 @@
 # Changelog – NibePilot
 
+## 1.9.13-s325.3
+
+- Nytt avfrostningskort för luft/vatten: aktuell status, senast observerade avslut och ungefärlig varaktighet.
+- Läsning av utedelens avfrostningsstatus (31806) och pumpens egen tid till avfrostning (30408), när HA exponerar dem.
+- Senaste avfrostningen sparas över omstarter. Avbrott eller saknad start ger okänd varaktighet; nästa tid visas bara när pumpen lämnar uppgiften.
+
 ## 1.9.13-s325.2
 
 - Flyttat kompressorns status/frekvens till utedelen i luft/vatten-schemat. Elpatronen visas fortsatt i innedelen.

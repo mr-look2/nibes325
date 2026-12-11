@@ -246,6 +246,8 @@
       ["pumps", "brine_pump_speed", withHint("brine_pump_speed", "GP2 Köldbärarpump %", req("kräver bergvärme", "requires ground source")), ptype === "ground" || mapped("brine_pump_speed")],
       ["pumps", "compressor_state", withHint("compressor_state", "Kompressorstatus PÅ/AV EP14", req("kräver on/off-kompressor", "requires on/off compressor")), cprType === "on_off" || mapped("compressor_state")],
       ["pumps", "compressor_freq", withHint("compressor_freq", "Kompressorfrekvens Hz", req("kräver inverterkompressor", "requires inverter compressor")), cprType === "inverter" || mapped("compressor_freq")],
+      ["pumps", "defrost_state", withHint("defrost_state", req("Avfrostningsstatus utedel", "Outdoor unit defrost status"), req("valfri · kräver luft/vatten", "optional · requires air/water")), ptype === "air_water" || mapped("defrost_state")],
+      ["pumps", "defrost_next_minutes", withHint("defrost_next_minutes", req("Tid till avfrostning (min)", "Time to defrost (min)"), req("valfri · enligt pumpen", "optional · reported by pump")), ptype === "air_water" || mapped("defrost_next_minutes")],
       ["pumps", "heater_power", withHint("heater_power", "Tillsatseffekt / Elpatron kW"), true],
       ["pumps", "priority_mode", withHint("priority_mode", "Prioritet / Växelventil"), true],
       ["pumps", "alarm_number", withHint("alarm_number", "Larmstatus / Alarm"), true],

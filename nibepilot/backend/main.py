@@ -24,6 +24,7 @@ if str(_APP_ROOT) not in sys.path:
     sys.path.insert(0, str(_APP_ROOT))
 
 from backend.config_store import ConfigStore
+from backend.defrost_store import DefrostStore
 from backend.engine.advisor import evaluate_advisor
 from backend.engine.controller import ControlEngine, parse_local_return_ts
 from backend.engine.safety_validator import SafetyValidator
@@ -69,6 +70,7 @@ class NibePilotApp:
     def __init__(self, data_dir: Optional[str] = None) -> None:
         self.config_store = ConfigStore(data_dir=data_dir)
         self.history_store = HistoryStore(data_dir=data_dir)
+        self.defrost_store = DefrostStore(self.history_store.db_path.with_name("defrost.db"))
         self.ha = HomeAssistantClient()
         self.weather_provider = WeatherProvider()
         self.price_provider = PriceProvider()
@@ -232,6 +234,22 @@ class NibePilotApp:
 
             telemetry, extras = await self.ha.read_telemetry(cfg)
             extras = extras or {}
+            if cfg.get("pump_profile", {}).get("pump_type") == "air_water":
+                prof = cfg.get("pump_profile", {})
+                state_eid = cfg.get("entities", {}).get("defrost_state", "")
+                source = "|".join((
+                    str(prof.get("model_id", "")),
+                    str(prof.get("connection_type", "")), state_eid,
+                )) if state_eid else ""
+                try:
+                    telemetry["defrost"] = self.defrost_store.observe(
+                        source if self.ha.is_connected_to_ha else "",
+                        telemetry.get("defrost_state"), telemetry.get("defrost_next_minutes"),
+                    )
+                except Exception:
+                    # Monitoring storage must never abort the control cycle.
+                    logger.exception("Could not save defrost observations")
+                    telemetry["defrost"] = {"state": telemetry.get("defrost_state"), "storage_error": True}
             if (
                 cfg.get("safety", {}).get("acknowledged_alarm_codes")
                 and not telemetry.get("alarm_active")

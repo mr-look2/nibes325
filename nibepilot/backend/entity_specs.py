@@ -225,6 +225,20 @@ ENTITY_SPECS: Dict[str, Dict[str, Any]] = {
         value_range=(0.0, 180.0),
         verified_registers={"f_series": ("43136", "41778")},
     ),
+    "defrost_state": _spec(
+        access="read", domains=("sensor", "binary_sensor"),
+        semantic_kind="defrost_state", forbidden_units=NON_DM_UNITS | DM_UNITS,
+        forbidden_device_classes=FORBIDDEN_NON_DM_DEVICE_CLASSES,
+        exclude_pattern=r"s135|bt76|request|beg.r|time|tid|index|last|senast|eb10[2-8]",
+        verified_registers={"s_series": ("31806",)},
+    ),
+    "defrost_next_minutes": _spec(
+        access="read", domains=("sensor",), semantic_kind="defrost_time",
+        forbidden_units=TEMP_UNITS | POWER_UNITS | DM_UNITS | {"hz", "%", "kwh", "h"},
+        forbidden_device_classes=("temperature", "power", "energy", "frequency"),
+        exclude_pattern=r"s135|bt76|request|beg.r|index|last|senast|eb10[2-8]",
+        verified_registers={"s_series": ("30408",)},
+    ),
     "compressor_state": _spec(
         access="read",
         domains=("sensor", "binary_sensor"),
@@ -705,6 +719,8 @@ ENTITY_GATE_REQUIREMENTS: Dict[str, str] = {
     "co2_sensor": "kräver ventilation (frånluft/FLM)",
     "humidity_sensor": "kräver ventilation (frånluft/FLM)",
     "evaporator_temp": "kräver luft/vatten",
+    "defrost_state": "kräver luft/vatten",
+    "defrost_next_minutes": "kräver luft/vatten",
     "pump_power_sensor_2": "kräver luft/vatten",
     "compressor_state": "kräver on/off-kompressor",
     "compressor_freq": "kräver inverterkompressor",
@@ -728,6 +744,7 @@ ENTITY_GATE_REQUIREMENTS: Dict[str, str] = {
 # on", and the empty field itself already shows it. Gated-off keys (e.g.
 # S4 fields with one climate system) never appear here at all.
 OPTIONAL_ENTITY_KEYS: FrozenSet[str] = frozenset({
+    "defrost_state", "defrost_next_minutes",
     "dm_start_heating",       # valfri, on/off-kompressor eller snabbstart
     "price_sensor",           # valfri
     "house_power_sensor",     # extern elmätare, additiv
@@ -870,7 +887,7 @@ def entity_key_active(entity_key: str, gate_ctx: Optional[Dict[str, Any]] = None
         return ptype == "ground" and boreholes >= 2
     if key in {"exhaust_temp", "extract_temp", "fan_speed_mode", "co2_sensor", "humidity_sensor"}:
         return has_vent
-    if key in {"evaporator_temp", "pump_power_sensor_2"}:
+    if key in {"evaporator_temp", "pump_power_sensor_2", "defrost_state", "defrost_next_minutes"}:
         return ptype == "air_water"
     if key == "compressor_state":
         return cpr == "on_off"
@@ -951,6 +968,8 @@ def validate_entity_candidate(
         return False, f"excluded keyword match in {eid}"
 
     kind = spec.get("semantic_kind")
+    if kind in ("defrost_state", "defrost_time") and strict_semantic:
+        return bool(re.search(r"defrost|avfrost|31806|30408", text)), "lacks defrost wording/register"
     if kind == "dm_start_heating":
         if strict_semantic:
             has_dm_unit = unit in DM_UNITS

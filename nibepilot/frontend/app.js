@@ -2318,6 +2318,7 @@
     const ev = state.evaluation || {};
     const tel = state.telemetry || {};
     const alarmBanner = document.getElementById("nibeAlarmBanner");
+    NP.renderDefrostInfo();
     const alarmBannerText = document.getElementById("nibeAlarmBannerText");
     const btnAckAlarm = document.getElementById("btnAckAlarm");
     if (alarmBanner && alarmBannerText) {

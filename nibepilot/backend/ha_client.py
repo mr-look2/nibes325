@@ -20,6 +20,7 @@ import urllib.request
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 from backend.engine.safety_validator import SafetyValidator
+from backend.defrost_store import parse_defrost_state, parse_defrost_minutes
 from backend.entity_specs import (
     ENTITY_GATE_REQUIREMENTS,
     ENTITY_SPECS,
@@ -1474,6 +1475,27 @@ class HomeAssistantClient:
                 if err_v:
                     misconfigured_entities.append(f"{k}={eid} ({err_v})")
             tel[out_key] = parsed_v
+
+        # Optional outdoor-unit monitoring: read only. Unknown/unavailable
+        # is deliberately distinct from "not defrosting".
+        tel["defrost_state"] = None
+        tel["defrost_next_minutes"] = None
+        for key in ("defrost_state", "defrost_next_minutes"):
+            eid = ent_map.get(key, "")
+            st = by_id.get(eid)
+            if not st or key in unverified_keys:
+                continue
+            ok, _ = validate_entity_candidate(key, st, strict_semantic=True)
+            if not ok:
+                continue
+            if key == "defrost_state":
+                tel[key] = parse_defrost_state(st.get("state"))
+            else:
+                unit = (st.get("attributes") or {}).get("unit_of_measurement") or st.get("unit")
+                # No unit is accepted only for the documented minute register.
+                if not unit and not re.search(r"(?<![0-9])30408(?![0-9])", eid):
+                    continue
+                tel[key] = parse_defrost_minutes(st.get("state"), unit or "min")
 
         # Stale Sensor Watchdog: detect frozen/dead battery sensors via HA `last_updated`
         stale_max_min = float(config.get("safety", {}).get("stale_sensor_max_min", 150.0))

@@ -96,6 +96,8 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "degree_minutes": "",
         "dm_start_heating": "",
         "compressor_freq": "",
+        "defrost_state": "",
+        "defrost_next_minutes": "",
         "compressor_state": "",
         "supply_pump_speed": "",
         "brine_pump_speed": "",
